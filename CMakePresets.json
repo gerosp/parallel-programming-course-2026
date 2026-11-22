@@ -9,12 +9,62 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "wsl-lab2-release",
+      "displayName": "Lab 2 Release",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_RUNTIME_OUTPUT_DIRECTORY": "${sourceDir}/build/${presetName}/bin",
+        "BUILD_TESTING": "ON",
+        "LAB2_ENABLE_TSAN": "OFF"
+      }
+    },
+    {
+      "name": "wsl-lab2-tsan",
+      "displayName": "Lab 2 ThreadSanitizer (Clang)",
+      "inherits": "wsl-lab2-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "LAB2_ENABLE_TSAN": "ON"
+      }
     }
   ],
   "buildPresets": [
     {
       "name": "wsl-release",
       "configurePreset": "wsl-release"
+    },
+    {
+      "name": "wsl-lab2-release",
+      "configurePreset": "wsl-lab2-release",
+      "targets": ["lab2", "lab2_stress", "lab2_ministress", "scheduler_sync_test"],
+      "jobs": 4
+    },
+    {
+      "name": "wsl-lab2-tsan",
+      "configurePreset": "wsl-lab2-tsan",
+      "targets": ["lab2", "scheduler_sync_test"],
+      "jobs": 4
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "wsl-lab2-release",
+      "configurePreset": "wsl-lab2-release",
+      "filter": { "include": { "name": "^lab2_" } },
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "wsl-lab2-tsan",
+      "configurePreset": "wsl-lab2-tsan",
+      "filter": { "include": { "name": "^lab2_" } },
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
     }
   ]
 }

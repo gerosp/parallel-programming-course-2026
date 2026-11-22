@@ -16,4 +16,6 @@ if(LAB1_ENABLE_TSAN)
 endif()
 
 find_package(Threads REQUIRED)
+include(CTest)
 add_subdirectory(lab1)
+add_subdirectory(lab2/student-cpp)
