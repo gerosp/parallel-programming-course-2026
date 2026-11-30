@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.20)
+project(lab3 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+find_package(Threads REQUIRED)
+find_package(Boost 1.83 REQUIRED)
+find_package(TBB REQUIRED)
+
+add_library(lab3_schedule src/schedule.cpp)
+target_include_directories(lab3_schedule PUBLIC src)
+add_executable(stage1 src/stage1/stage1.cpp)
+target_link_libraries(stage1 PRIVATE lab3_schedule TBB::tbb Threads::Threads)
+
+add_executable(harness src/harness.cpp src/kit.cpp src/airline_client.cpp src/student_aggregator.cpp)
+target_link_libraries(harness PRIVATE lab3_schedule Boost::headers Threads::Threads)
+add_executable(mock tools/mock.cpp)
+target_link_libraries(mock PRIVATE Boost::headers Threads::Threads)
+add_executable(gen tools/gen.cpp)
+add_executable(stage1_check tools/stage1_check.cpp)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    foreach(target IN ITEMS stage1 harness mock gen stage1_check)
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wno-unused-parameter)
+    endforeach()
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME lab3_stage1_edges COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/stage1_edges.py" "$<TARGET_FILE:stage1>")
+endif()
